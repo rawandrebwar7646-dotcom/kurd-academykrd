@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ئەکادیمیای کوردی</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ئەکادیمیا">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-512.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1620;
+    --card:#16232f;
+    --card-2:#1b2b3a;
+    --line:rgba(230,238,245,0.09);
+    --text:#eaf0f5;
+    --muted:#8fa3b6;
+    --gold:#d6a25b;
+    --gold-soft:rgba(214,162,91,0.14);
+    --teal:#4fb3ac;
+    --teal-soft:rgba(79,179,172,0.14);
+    --danger:#e08a7d;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--ink); color:var(--text);
+    font-family:'Vazirmatn',sans-serif; line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  ::selection{background:var(--gold-soft); color:var(--gold);}
+
+  .bg-grid{
+    position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(214,162,91,0.10), transparent 40%),
+      radial-gradient(circle at 90% 70%, rgba(79,179,172,0.09), transparent 45%),
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:auto, auto, 64px 64px, 64px 64px;
+    opacity:0.9;
+  }
+
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(13,22,32,0.85);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1100px; margin:0 auto; padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px; }
+  .brand-mark{
+    width:32px; height:32px; border-radius:9px;
+    background:linear-gradient(135deg, var(--gold), var(--teal));
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:900; color:#0d1620;
+  }
+  .topbar a.cta{
+    text-decoration:none; font-size:13px; font-weight:700; color:#0d1620;
+    background:var(--gold); padding:9px 16px; border-radius:100px;
+  }
+
+  .hero{ max-width:820px; margin:0 auto; padding:70px 22px 30px; text-align:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12.5px; color:var(--gold); background:var(--gold-soft);
+    border:1px solid rgba(214,162,91,0.3);
+    padding:7px 16px; border-radius:100px; font-weight:600; margin-bottom:24px;
+  }
+  .hero h1{
+    font-size:clamp(28px, 5vw, 46px); font-weight:900; line-height:1.4; margin:0 0 16px;
+  }
+  .hero h1 span{
+    background:linear-gradient(90deg, var(--gold), #f0c98a);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{ font-size:15.5px; color:var(--muted); max-width:560px; margin:0 auto; }
+
+  /* course grid */
+  .courses{
+    max-width:1000px; margin:44px auto 0; padding:0 22px;
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:16px;
+  }
+  .course-pick{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:20px; text-decoration:none; color:var(--text);
+    display:flex; flex-direction:column; gap:10px;
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .course-pick:hover{ transform:translateY(-3px); border-color:var(--gold); }
+  .course-pick .num{ font-size:12px; font-weight:800; color:var(--gold); }
+  .course-pick .name{ font-size:15px; font-weight:700; }
+  .course-pick .price{ font-size:13.5px; color:var(--teal); font-weight:700; margin-top:auto; }
+
+  /* accordion sections */
+  .catalog{ max-width:1000px; margin:60px auto 0; padding:0 22px 90px; }
+  .catalog-head{ text-align:center; margin-bottom:30px; }
+  .catalog-head h2{ font-size:22px; margin:0 0 8px; }
+  .catalog-head p{ color:var(--muted); font-size:14px; margin:0; }
+
+  details.course{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    margin-bottom:14px; overflow:hidden; scroll-margin-top:80px;
+  }
+  details.course[open]{ border-color:rgba(214,162,91,0.35); }
+  details.course summary{
+    list-style:none; cursor:pointer; padding:20px 22px;
+    display:flex; align-items:center; gap:16px; justify-content:space-between;
+    user-select:none;
+  }
+  details.course summary::-webkit-details-marker{ display:none; }
+  .summary-left{ display:flex; align-items:center; gap:16px; }
+  .big-num{
+    font-size:34px; font-weight:900; color:transparent;
+    -webkit-text-stroke:1.3px var(--gold); line-height:1; flex-shrink:0; opacity:0.85;
+    width:50px;
+  }
+  .summary-text h3{ margin:0 0 4px; font-size:16.5px; font-weight:800; }
+  .summary-text span{ color:var(--muted); font-size:13px; }
+  .summary-right{ display:flex; align-items:center; gap:14px; flex-shrink:0; }
+  .price-badge{
+    font-size:13px; font-weight:800; color:#0d1620;
+    background:linear-gradient(90deg, var(--gold), #f0c98a);
+    padding:8px 14px; border-radius:100px; white-space:nowrap;
+  }
+  .chevron{
+    width:26px; height:26px; border-radius:8px; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--muted);
+    font-size:13px; transition:transform .25s ease;
+  }
+  details.course[open] .chevron{ transform:rotate(180deg); color:var(--gold); border-color:var(--gold); }
+
+  .course-body{ padding:0 22px 26px; border-top:1px solid var(--line); }
+  .tag{
+    display:inline-block; font-size:11.5px; font-weight:700; color:var(--teal);
+    background:var(--teal-soft); padding:4px 10px; border-radius:8px; margin:18px 0 14px;
+  }
+
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:14px; }
+  .card{ background:var(--card-2); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  .card h4{ margin:0 0 8px; font-size:15px; font-weight:700; display:flex; align-items:center; gap:9px; }
+  .card h4 .dot{ width:7px; height:7px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+  .card p{ margin:0; color:var(--muted); font-size:13.5px; }
+  .card ul{ margin:8px 0 0; padding-right:16px; padding-left:0; color:var(--muted); font-size:13.3px; }
+  .card ul li{ margin-bottom:5px; }
+
+  .note{
+    margin-top:16px; padding:14px 18px; border-radius:14px;
+    background:rgba(224,138,125,0.09); border:1px solid rgba(224,138,125,0.28);
+    font-size:13.5px; color:#f0c3ba; display:flex; gap:10px; align-items:flex-start;
+  }
+  .note b{ color:var(--danger); }
+
+  .steps{ display:flex; flex-direction:column; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .step{ counter-increment:step; display:flex; gap:14px; padding:16px 18px; background:var(--card-2); border-bottom:1px solid var(--line); }
+  .steps{ counter-reset:step; }
+  .step:last-child{ border-bottom:none; }
+  .step::before{
+    content:counter(step); flex-shrink:0; width:28px; height:28px; border-radius:8px;
+    background:var(--gold-soft); color:var(--gold); font-weight:800; font-size:12.5px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step-text b{ display:block; margin-bottom:2px; font-size:14px; }
+  .step-text span{ color:var(--muted); font-size:13px; }
+
+  .buy-row{
+    margin-top:20px; display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:12px; padding:16px 18px; border-radius:14px;
+    background:var(--gold-soft); border:1px solid rgba(214,162,91,0.3);
+  }
+  .buy-row .price-big{ font-size:18px; font-weight:900; color:var(--gold); }
+  .buy-row .price-big small{ font-size:12px; font-weight:600; color:var(--muted); }
+  .buy-btn{
+    text-decoration:none; font-weight:800; font-size:13.5px; color:#0d1620;
+    background:linear-gradient(90deg, var(--gold), #f0c98a);
+    padding:11px 22px; border-radius:100px;
+  }
+
+  .lock-panel{
+    margin-top:4px; padding:18px 20px; border-radius:14px;
+    background:var(--card-2); border:1px dashed rgba(230,238,245,0.18);
+  }
+  .lock-panel p{ margin:0 0 14px; color:var(--muted); font-size:13.5px; }
+  .lock-panel a{ color:var(--teal); font-weight:700; text-decoration:none; }
+  .code-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .code-input{
+    flex:1; min-width:160px; background:var(--ink); border:1px solid var(--line);
+    border-radius:10px; padding:11px 14px; color:var(--text);
+    font-family:'Vazirmatn',sans-serif; font-size:14px;
+  }
+  .code-input:focus{ outline:none; border-color:var(--gold); }
+  .unlock-btn{
+    background:linear-gradient(90deg, var(--gold), #f0c98a); color:#0d1620;
+    border:none; border-radius:10px; padding:11px 22px; font-weight:800;
+    font-size:13.5px; cursor:pointer; font-family:'Vazirmatn',sans-serif;
+  }
+  .unlock-btn:hover{ filter:brightness(1.06); }
+  .code-error{ display:none; color:var(--danger); font-size:12.5px; margin-top:10px; }
+  .protected-content{ display:none; padding-top:18px; }
+  .protected-content.unlocked{ display:block; }
+  .lock-panel.hidden{ display:none; }
+
+  footer{
+    max-width:1000px; margin:0 auto; padding:40px 22px 70px;
+    border-top:1px solid var(--line); color:var(--muted); font-size:13px; text-align:center;
+  }
+  footer .fmark{
+    width:34px; height:34px; border-radius:10px; margin:0 auto 14px;
+    background:linear-gradient(135deg, var(--gold), var(--teal));
+    display:flex; align-items:center; justify-content:center; color:#0d1620; font-weight:900;
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="brand-mark">ک</div> ئەکادیمیای کوردی</div>
+    <a class="cta" href="#catalog">بینینی کۆرسەکان</a>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="eyebrow">٦ کۆرسی تەواو · فێرکاری وردەکاری</div>
+  <h1>فێربوونی <span>سایبەر سیکیۆریتی و کارکردنی دیجیتاڵی</span> لەگەڵ ئەکادیمیای کوردی</h1>
+  <p>هەر کۆرسێک بە وردی و هەنگاو بە هەنگاو ڕوونکراوەتەوە. کرتە لەسەر هەر کۆرسێک بکە بۆ بینینی ناوەڕۆکی تەواوی.</p>
+</section>
+
+<div class="courses">
+  <a class="course-pick" href="#c1"><div class="num">٠١</div><div class="name">سایبەر سیکیۆریتی</div><div class="price">٣٠,٠٠٠ د.ع</div></a>
+  <a class="course-pick" href="#c2"><div class="num">٠٢</div><div class="name">تیک‌تۆک و یوتیوب</div><div class="price">٢٠,٠٠٠ د.ع</div></a>
+  <a class="course-pick" href="#c3"><div class="num">٠٣</div><div class="name">ئیکۆمەرس و سێڵینگ</div><div class="price">٢٠,٠٠٠ د.ع</div></a>
+  <a class="course-pick" href="#c4"><div class="num">٠٤</div><div class="name">مامەڵەکردن لەگەڵ سەپۆرت</div><div class="price">٢٠,٠٠٠ د.ع</div></a>
+  <a class="course-pick" href="#c5"><div class="num">٠٥</div><div class="name">سایت و AI</div><div class="price">٢٠,٠٠٠ د.ع</div></a>
+  <a class="course-pick" href="#c6"><div class="num">٠٦</div><div class="name">نهێنی و وەرگرتنی پارە</div><div class="price">٢٠,٠٠٠ د.ع</div></a>
+</div>
+
+<div class="catalog" id="catalog">
+  <div class="catalog-head">
+    <h2>کۆرسەکان</h2>
+    <p>کرتە لەسەر هەر کۆرسێک بکە بۆ کردنەوەی ناوەڕۆکی تەواوی.</p>
+  </div>
+
+  <!-- COURSE 1 -->
+  <details class="course" id="c1">
+    <summary>
+      <div class="summary-left">
+        <div class="big-num">01</div>
+        <div class="summary-text">
+          <h3>سایبەر سیکیۆریتی</h3>
+          <span>بنچینە، هەڕەشەکان، پاراستن و هاکینگی ئیتیکی</span>
+        </div>
+      </div>
+      <div class="summary-right">
+        <div class="price-badge">٣٠,٠٠٠ د.ع</div>
+        <div class="chevron">▾</div>
+      </div>
+    </summary>
+    <div class="course-body">
+      <span class="tag">پاراستن</span>
+  <div class="lock-panel" id="lock-c1">
+        <p>ناوەڕۆکی تەواوی ئەم کۆرسە پارێزراوە. سەرەتا پارە بنێرە بۆ <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener">تیلیگرام</a>، دوای ئەوە کۆدی چالاککردنت پێدەدرێت.</p>
+        <div class="code-row">
+          <input type="text" class="code-input" id="input-c1" placeholder="کۆدی چالاککردن بنووسە">
+          <button type="button" class="unlock-btn" onclick="unlockCourse('c1')">کردنەوە</button>
+        </div>
+        <div class="code-error" id="error-c1">کۆدەکە هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.</div>
+      </div>
+      <div class="protected-content" id="content-c1">
+      <div class="cards">
+        <div class="card">
+          <h4><span class="dot"></span> بنچینەکانی تۆڕ</h4>
+          <ul>
+            <li>IP Address و چۆنیەتی ناساندنی ئامێرەکان لەسەر ئینتەرنێت</li>
+            <li>DNS — چۆن ناوی سایت دەگۆڕدرێت بۆ ئەدرەسی سێرڤەر</li>
+            <li>Firewall و VPN — چۆن ترافیکی تۆڕ کۆنترۆڵ دەکرێت</li>
+            <li>HTTP لە بەرامبەر HTTPS — گرنگی شفرکردن</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> جۆرەکانی هەڕەشە</h4>
+          <ul>
+            <li><b>Phishing</b> — ئیمەیل/لینکی ساختە بۆ دزینی زانیاری</li>
+            <li><b>Malware</b> — پڕۆگرامی زیانبەخش (ڤایرۆس، تڕۆجان، سپایوێر)</li>
+            <li><b>Ransomware</b> — قوفڵکردنی داتا و داواکردنی پارە</li>
+            <li><b>Social Engineering</b> — فێڵ لە ڕێگەی هەستەکانی مرۆڤ</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> هاکینگی ئیتیکی — چۆن کار دەکات</h4>
+          <p>پێنتێستەر (Penetration Tester) بە مۆڵەتی یاسایی سیستەمی کۆمپانیایەک تاقی دەکاتەوە بۆ دۆزینەوەی لاوازی، لەم هەنگاوانەدا:</p>
+          <ul>
+            <li><b>Reconnaissance</b> — کۆکردنەوەی زانیاری گشتی لەسەر سیستەمەکە</li>
+            <li><b>Scanning</b> — دۆزینەوەی خزمەتگوزارییە کراوەکان (بە ئامرازی وەک Nmap)</li>
+            <li><b>Reporting</b> — نووسینی ڕاپۆرت بۆ کۆمپانیاکە لەسەر لاوازییەکان، بەبێ سوود لێوەرگرتن</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> ئامرازە ناسراوەکانی بواری سایبەر سیکیۆریتی</h4>
+          <ul>
+            <li><b>Kali Linux</b> — سیستەمی جێگیرکراو بۆ فێرخوازانی پێنتێستینگ</li>
+            <li><b>Wireshark</b> — شیکردنەوەی ترافیکی تۆڕ</li>
+            <li><b>Nmap</b> — دۆزینەوەی ئامێر و پۆرتی کراوە لەناو تۆڕ</li>
+            <li><b>Burp Suite / Metasploit</b> — ئامرازی فێربوونی پێنتێستینگ لەسەر لابۆراتوری یاسایی</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> پاراستنی هەژمار و داتا</h4>
+          <ul>
+            <li>وشەی نهێنی بەهێز و Password Manager (Bitwarden)</li>
+            <li>چالاککردنی 2FA لە هەموو هەژمارە گرنگەکان</li>
+            <li>کۆپی یەدەگ وەرگرتن و شفرکردنی هارد دیسک</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> بروانامە و ڕێگای پیشەیی</h4>
+          <ul>
+            <li>TryHackMe و HackTheBox — پلاتفۆرمی یاسایی بۆ پراکتیس</li>
+            <li>Google Cybersecurity Certificate (بەخۆڕایی)</li>
+            <li>CompTIA Security+ — بروانامەیەکی ناسراوی جیهانی</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><b>تێبینی:</b>&nbsp;هەموو فێربوونی پراکتیکی تەنها لەسەر ئامێری خۆت یان پلاتفۆرمی یاسایی (وەک TryHackMe) دەبێت — بەکارهێنانی ئەم زانیارییانە سەر سیستەمی کەسانی تر بەبێ مۆڵەت سەرپێچی یاساییە.</div>
+      </div>
+      <div class="buy-row">
+        <div class="price-big">٣٠,٠٠٠ د.ع <small>/ کۆرسی تەواو</small></div>
+        <a class="buy-btn" href="https://t.me/Rauaa_02" target="_blank" rel="noopener">داواکردنی کۆرس</a>
+      </div>
+    </div>
+  </details>
+
+  <!-- COURSE 2 -->
+  <details class="course" id="c2">
+    <summary>
+      <div class="summary-left">
+        <div class="big-num">02</div>
+        <div class="summary-text">
+          <h3>تیک‌تۆک و یوتیوب</h3>
+          <span>مۆنیتایز، جۆرەکانی ڤیدیۆ و زیادکردنی بینین</span>
+        </div>
+      </div>
+      <div class="summary-right">
+        <div class="price-badge">٢٠,٠٠٠ د.ع</div>
+        <div class="chevron">▾</div>
+      </div>
+    </summary>
+    <div class="course-body">
+      <span class="tag">داهات</span>
+  <div class="lock-panel" id="lock-c2">
+        <p>ناوەڕۆکی تەواوی ئەم کۆرسە پارێزراوە. سەرەتا پارە بنێرە بۆ <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener">تیلیگرام</a>، دوای ئەوە کۆدی چالاککردنت پێدەدرێت.</p>
+        <div class="code-row">
+          <input type="text" class="code-input" id="input-c2" placeholder="کۆدی چالاککردن بنووسە">
+          <button type="button" class="unlock-btn" onclick="unlockCourse('c2')">کردنەوە</button>
+        </div>
+        <div class="code-error" id="error-c2">کۆدەکە هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.</div>
+      </div>
+      <div class="protected-content" id="content-c2">
+      <div class="cards">
+        <div class="card">
+          <h4><span class="dot"></span> مەرجەکانی مۆنیتایز</h4>
+          <ul>
+            <li><b>یوتیوب:</b> ١٠٠٠ subscriber + ٤٠٠٠ کاتژمێری بینین لە ساڵێکدا، یان ١٠ ملیۆن view لە Shorts لە ٩٠ ڕۆژدا</li>
+            <li><b>تیک‌تۆک:</b> Creator Rewards Program — بەپێی تەمەن و ژمارەی فۆلۆوەر جیاوازە</li>
+            <li>پێویستی بە هەژمارێکی بێ سیاسەت شکاندن هەیە</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> جۆرەکانی ڤیدیۆ</h4>
+          <ul>
+            <li><b>Faceless</b> — بێ دەرکەوتنی ڕووخسار</li>
+            <li><b>Educational</b> — فێرکردنی وردەکاری</li>
+            <li><b>Reaction / Commentary</b></li>
+            <li><b>Shorts / Reels</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> تەکنیکەکانی زیادکردنی View</h4>
+          <ul>
+            <li>ناونیشان و وێنۆچکەی سەرنجڕاکێش</li>
+            <li>٣ چرکەی یەکەم بۆ ڕاگرتنی بینەر (Hook)</li>
+            <li>لێکۆڵینەوە لە Analytics بۆ زانینی کاتی چالاکی ئۆدیەنس</li>
+            <li>بەردەوامی لە بڵاوکردنەوە</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> سیستەمەکانی داهات</h4>
+          <ul>
+            <li>Ad Revenue (AdSense / Creator Fund)</li>
+            <li>Brand deals</li>
+            <li>Affiliate marketing</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><b>تێبینی:</b>&nbsp;بەکارهێنانی view/بۆتی ساختە قەدەغەیە و دەبێتە هۆی داخستنی هەژمار.</div>
+      </div>
+      <div class="buy-row">
+        <div class="price-big">٢٠,٠٠٠ د.ع <small>/ کۆرسی تەواو</small></div>
+        <a class="buy-btn" href="https://t.me/Rauaa_02" target="_blank" rel="noopener">داواکردنی کۆرس</a>
+      </div>
+    </div>
+  </details>
+
+  <!-- COURSE 3 -->
+  <details class="course" id="c3">
+    <summary>
+      <div class="summary-left">
+        <div class="big-num">03</div>
+        <div class="summary-text">
+          <h3>ئیکۆمەرس و سێڵینگ</h3>
+          <span>Amazon، Shein، دراپشیپینگ و هێنانی کاڵا</span>
+        </div>
+      </div>
+      <div class="summary-right">
+        <div class="price-badge">٢٠,٠٠٠ د.ع</div>
+        <div class="chevron">▾</div>
+      </div>
+    </summary>
+    <div class="course-body">
+      <span class="tag">بازرگانی</span>
+  <div class="lock-panel" id="lock-c3">
+        <p>ناوەڕۆکی تەواوی ئەم کۆرسە پارێزراوە. سەرەتا پارە بنێرە بۆ <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener">تیلیگرام</a>، دوای ئەوە کۆدی چالاککردنت پێدەدرێت.</p>
+        <div class="code-row">
+          <input type="text" class="code-input" id="input-c3" placeholder="کۆدی چالاککردن بنووسە">
+          <button type="button" class="unlock-btn" onclick="unlockCourse('c3')">کردنەوە</button>
+        </div>
+        <div class="code-error" id="error-c3">کۆدەکە هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.</div>
+      </div>
+      <div class="protected-content" id="content-c3">
+      <div class="cards">
+        <div class="card">
+          <h4><span class="dot"></span> بوون بە سێڵەر</h4>
+          <ul>
+            <li>Amazon Seller Central و Individual/Professional plan</li>
+            <li>Fulfillment by Amazon (FBA)</li>
+            <li>Shein Partner Program</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> دراپشیپینگ</h4>
+          <ul>
+            <li>Shopify بۆ دروستکردنی فرۆشگا</li>
+            <li>AliExpress / CJ Dropshipping بۆ سەرچاوەی کاڵا</li>
+            <li>سوود لە جیاوازی نرخی کڕین/فرۆشتن</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> هێنانی کاڵا بۆ عێراق</h4>
+          <ul>
+            <li>هەڵبژاردنی کاڵای گونجاو بەپێی داواکاری ناوخۆیی</li>
+            <li>کارگوزاری گومرگ و باج</li>
+            <li>هەڵبژاردنی دابینکەری متمانەپێکراو</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> مارکێتینگ</h4>
+          <ul>
+            <li>Meta Ads و TikTok Ads</li>
+            <li>ناوەڕۆکی UGC بۆ متمانەپێکردن</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+      <div class="buy-row">
+        <div class="price-big">٢٠,٠٠٠ د.ع <small>/ کۆرسی تەواو</small></div>
+        <a class="buy-btn" href="https://t.me/Rauaa_02" target="_blank" rel="noopener">داواکردنی کۆرس</a>
+      </div>
+    </div>
+  </details>
+
+  <!-- COURSE 4 -->
+  <details class="course" id="c4">
+    <summary>
+      <div class="summary-left">
+        <div class="big-num">04</div>
+        <div class="summary-text">
+          <h3>مامەڵەکردن لەگەڵ سەپۆرت</h3>
+          <span>TikTok و Snapchat — گەڕاندنەوەی هەژمار و ڕیپۆرت</span>
+        </div>
+      </div>
+      <div class="summary-right">
+        <div class="price-badge">٢٠,٠٠٠ د.ع</div>
+        <div class="chevron">▾</div>
+      </div>
+    </summary>
+    <div class="course-body">
+      <span class="tag">پاڵپشتی</span>
+  <div class="lock-panel" id="lock-c4">
+        <p>ناوەڕۆکی تەواوی ئەم کۆرسە پارێزراوە. سەرەتا پارە بنێرە بۆ <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener">تیلیگرام</a>، دوای ئەوە کۆدی چالاککردنت پێدەدرێت.</p>
+        <div class="code-row">
+          <input type="text" class="code-input" id="input-c4" placeholder="کۆدی چالاککردن بنووسە">
+          <button type="button" class="unlock-btn" onclick="unlockCourse('c4')">کردنەوە</button>
+        </div>
+        <div class="code-error" id="error-c4">کۆدەکە هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.</div>
+      </div>
+      <div class="protected-content" id="content-c4">
+      <div class="steps">
+        <div class="step"><div class="step-text"><b>جیاوازی بکە لەنێوان هەڕەشە و بلۆک</b><span>دڵنیابەرەوە ئایا هەژمار "لابراوە"، "قوفڵدراوە" یان "سنووردار" کراوە.</span></div></div>
+        <div class="step"><div class="step-text"><b>بچۆ بۆ فۆرمی ڕەسمی</b><span>Settings > Report a Problem / Account Recovery لەناو ئەپەکە.</span></div></div>
+        <div class="step"><div class="step-text"><b>پشتڕاستکردنەوەی ناسنامە</b><span>لەوانەیە وێنەیەکی ID یان سێلفی داوابکرێت.</span></div></div>
+        <div class="step"><div class="step-text"><b>نووسینی داواکاری ڕوون</b><span>پەیامی کورت و ڕاستگۆ کاریگەرترە.</span></div></div>
+        <div class="step"><div class="step-text"><b>ڕیپۆرتکردنی هەڕەشە</b><span>دوگمەی Report و دیاریکردنی جۆری هەڕەشەکە.</span></div></div>
+        <div class="step"><div class="step-text"><b>چاوەڕوانی وەڵام</b><span>دووبارە نووسین لە ماوەیەکی کورتدا کاریگەری نییە.</span></div></div>
+      </div>
+      <div class="note"><b>ئاگاداری:</b>&nbsp;هیچ کات پارە مەدە بە "خزمەتگوزاری" دەرەوەی سایتی ڕەسمی کە بەڵێنی کردنەوەی خێرا دەدات.</div>
+      </div>
+      <div class="buy-row">
+        <div class="price-big">٢٠,٠٠٠ د.ع <small>/ کۆرسی تەواو</small></div>
+        <a class="buy-btn" href="https://t.me/Rauaa_02" target="_blank" rel="noopener">داواکردنی کۆرس</a>
+      </div>
+    </div>
+  </details>
+
+  <!-- COURSE 5 -->
+  <details class="course" id="c5">
+    <summary>
+      <div class="summary-left">
+        <div class="big-num">05</div>
+        <div class="summary-text">
+          <h3>سایت و AI</h3>
+          <span>دروستکردنی وێبسایت، کۆدنووسین و زیرەکی دەستکرد</span>
+        </div>
+      </div>
+      <div class="summary-right">
+        <div class="price-badge">٢٠,٠٠٠ د.ع</div>
+        <div class="chevron">▾</div>
+      </div>
+    </summary>
+    <div class="course-body">
+      <span class="tag">تەکنەلۆژیا</span>
+  <div class="lock-panel" id="lock-c5">
+        <p>ناوەڕۆکی تەواوی ئەم کۆرسە پارێزراوە. سەرەتا پارە بنێرە بۆ <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener">تیلیگرام</a>، دوای ئەوە کۆدی چالاککردنت پێدەدرێت.</p>
+        <div class="code-row">
+          <input type="text" class="code-input" id="input-c5" placeholder="کۆدی چالاککردن بنووسە">
+          <button type="button" class="unlock-btn" onclick="unlockCourse('c5')">کردنەوە</button>
+        </div>
+        <div class="code-error" id="error-c5">کۆدەکە هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.</div>
+      </div>
+      <div class="protected-content" id="content-c5">
+      <div class="cards">
+        <div class="card">
+          <h4><span class="dot"></span> دروستکردنی سایت بێ کۆد</h4>
+          <ul>
+            <li>دۆمەین و هۆستینگ (Namecheap, Hostinger)</li>
+            <li>WordPress, Wix, Framer, Shopify</li>
+            <li>Responsive Design</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> فێربوونی کۆدنووسین</h4>
+          <ul>
+            <li>Frontend: HTML, CSS, JavaScript, React</li>
+            <li>Backend: Node.js, Python</li>
+            <li>freeCodeCamp, The Odin Project</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> بەکارهێنانی AI</h4>
+          <ul>
+            <li>نووسینی ناوەڕۆک بە Claude / ChatGPT</li>
+            <li>دروستکردنی وێنە بە Midjourney / DALL·E</li>
+            <li>ئۆتۆمەیشن بە Zapier / Make</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+      <div class="buy-row">
+        <div class="price-big">٢٠,٠٠٠ د.ع <small>/ کۆرسی تەواو</small></div>
+        <a class="buy-btn" href="https://t.me/Rauaa_02" target="_blank" rel="noopener">داواکردنی کۆرس</a>
+      </div>
+    </div>
+  </details>
+
+  <!-- COURSE 6 -->
+  <details class="course" id="c6">
+    <summary>
+      <div class="summary-left">
+        <div class="big-num">06</div>
+        <div class="summary-text">
+          <h3>نهێنی و وەرگرتنی پارە</h3>
+          <span>پاراستنی نهێنی، گەڕانی پێشکەوتوو و پارە لە عێراق</span>
+        </div>
+      </div>
+      <div class="summary-right">
+        <div class="price-badge">٢٠,٠٠٠ د.ع</div>
+        <div class="chevron">▾</div>
+      </div>
+    </summary>
+    <div class="course-body">
+      <span class="tag">پارێزگاری</span>
+  <div class="lock-panel" id="lock-c6">
+        <p>ناوەڕۆکی تەواوی ئەم کۆرسە پارێزراوە. سەرەتا پارە بنێرە بۆ <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener">تیلیگرام</a>، دوای ئەوە کۆدی چالاککردنت پێدەدرێت.</p>
+        <div class="code-row">
+          <input type="text" class="code-input" id="input-c6" placeholder="کۆدی چالاککردن بنووسە">
+          <button type="button" class="unlock-btn" onclick="unlockCourse('c6')">کردنەوە</button>
+        </div>
+        <div class="code-error" id="error-c6">کۆدەکە هەڵەیە، تکایە دووبارە هەوڵبدەرەوە.</div>
+      </div>
+      <div class="protected-content" id="content-c6">
+      <div class="cards">
+        <div class="card">
+          <h4><span class="dot"></span> پاراستنی نهێنی ئۆنلاین</h4>
+          <ul>
+            <li>VPN لە Wi-Fi گشتی</li>
+            <li>مێسەجی شفرکراو (Signal)</li>
+            <li>سنووردارکردنی زانیاری کەسی</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> گەڕانی پێشکەوتوو</h4>
+          <ul>
+            <li><code>site:</code> بۆ گەڕان لەناو یەک ماڵپەڕ</li>
+            <li><code>"..."</code> بۆ ووشەی وردوورد</li>
+            <li><code>filetype:</code> بۆ دۆزینەوەی فایلی دیاریکراو</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="dot"></span> وەرگرتنی پارە بۆ عێراق</h4>
+          <ul>
+            <li><b>Payoneer</b> — بۆ فریلانسەری کوردستان/عێراق</li>
+            <li><b>Wise</b> — گواستنەوەی نێودەوڵەتی بە کرێی کەم</li>
+            <li>بانکی ناوخۆیی بە کارتی نێودەوڵەتی</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note"><b>ئاگاداری:</b>&nbsp;هەمیشە لە ڕێگەی کۆمپانیا و بانکی یاسایی پارە وەربگرە — ڕێگای ناڕەسمی هیچ پاراستنێکی یاسایی نییە.</div>
+      </div>
+      <div class="buy-row">
+        <div class="price-big">٢٠,٠٠٠ د.ع <small>/ کۆرسی تەواو</small></div>
+        <a class="buy-btn" href="https://t.me/Rauaa_02" target="_blank" rel="noopener">داواکردنی کۆرس</a>
+      </div>
+    </div>
+  </details>
+</div>
+
+<footer>
+  <div class="fmark">ک</div>
+  ئەکادیمیای کوردی — فێربوونی سایبەر سیکیۆریتی، سۆشیال میدیا و بازرگانی ئۆنلاین
+  <div style="margin-top:14px;">
+    بۆ پەیوەندیکردن و یارمەتیدان: <a href="https://t.me/Rauaa_02" target="_blank" rel="noopener" style="color:var(--gold); font-weight:700; text-decoration:none;">t.me/Rauaa_02</a>
+  </div>
+</footer>
+
+<script>
+  // --- کۆدی چالاککردنی هەر کۆرسێک لێرە دەگۆڕدرێت ---
+  const ACCESS_CODES = {
+    c1: "CYBER-30K",
+    c2: "TT-20K",
+    c3: "ECOM-20K",
+    c4: "SUPPORT-20K",
+    c5: "SITE-20K",
+    c6: "PRIVACY-20K"
+  };
+
+  function unlockCourse(id) {
+    const input = document.getElementById('input-' + id);
+    const entered = input.value.trim().toUpperCase().replace(/\s+/g, '');
+    const expected = ACCESS_CODES[id];
+    const errorEl = document.getElementById('error-' + id);
+    if (entered && entered === expected) {
+      document.getElementById('lock-' + id).classList.add('hidden');
+      document.getElementById('content-' + id).classList.add('unlocked');
+      errorEl.style.display = 'none';
+      try { localStorage.setItem('unlocked_' + id, '1'); } catch (e) {}
+    } else {
+      errorEl.style.display = 'block';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    Object.keys(ACCESS_CODES).forEach((id) => {
+      try {
+        if (localStorage.getItem('unlocked_' + id) === '1') {
+          document.getElementById('lock-' + id).classList.add('hidden');
+          document.getElementById('content-' + id).classList.add('unlocked');
+        }
+      } catch (e) {}
+    });
+    document.querySelectorAll('.code-input').forEach((input) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const id = input.id.replace('input-', '');
+          unlockCourse(id);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    });
+  }
+</script>
+
+</body>
+</html>
